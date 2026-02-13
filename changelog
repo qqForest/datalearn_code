@@ -1,0 +1,40 @@
+## [2026-02-13] DOCS: Документация системы аутентификации для разработчиков
+
+- Создан docs/backend/auth.md с полным описанием auth API
+- Описаны все endpoint'ы с примерами запросов и ответов
+- Добавлена схема JWT-потока, матрица доступа по ролям, структура файлов
+- Описаны рекомендации по интеграции на фронтенде
+
+Автор: claude
+
+## [2026-02-13] DOCS: Добавлены правила тестирования в CLAUDE.md
+
+- Добавлена секция "Тесты — ОБЯЗАТЕЛЬНО" в CLAUDE.md
+- Описаны: структура файлов, базовый класс, обязательные сценарии, именование, assertions
+- Тесты обязательны при реализации любого нового приложения, модели или эндпоинта
+- Прогон тестов обязателен перед каждым коммитом
+
+Автор: claude
+
+## [2026-02-13] TEST: Тесты системы аутентификации и управления пользователями
+
+- Написаны тесты регистрации в backend/tests/auth/test_views.py (8 тестов: успех, пароли, дубликаты, валидация)
+- Написаны тесты логина, refresh и logout в backend/tests/auth/test_views.py (9 тестов)
+- Написаны тесты UserViewSet в backend/tests/users/test_views.py (13 тестов: me, list, retrieve, delete, permissions)
+- Все 30 тестов проходят
+
+Автор: claude
+
+## [2026-02-13] FEAT: Реализована система аутентификации и управления пользователями
+
+- Добавлены rest_framework_simplejwt.token_blacklist и apps.auth в INSTALLED_APPS
+- Созданы permissions в backend/apps/users/permissions.py (IsAdmin, IsAdminOrReadOnly, IsOwnerOrAdmin)
+- Создан RegisterSerializer в backend/apps/auth/serializers.py с валидацией паролей и email
+- Созданы RegisterView и LogoutView в backend/apps/auth/views.py
+- Добавлены маршруты register и logout в backend/apps/auth/urls.py
+- Созданы сериализаторы пользователей в backend/apps/users/serializers.py (Short, List, Detail, Update)
+- Создан UserViewSet в backend/apps/users/views.py с action me для профиля
+- Добавлен UserViewSet в router в backend/apps/users/urls.py
+- Применены миграции token_blacklist
+
+Автор: claude
