@@ -186,3 +186,149 @@ class TestUserDelete(APITestCase):
         response = self.client.delete(url)
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+
+class TestUserCreate(APITestCase):
+    url = reverse("user-list")
+
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            username="admin",
+            email="admin@example.com",
+            password="TestPass123!",
+            role="admin",
+        )
+        refresh = RefreshToken.for_user(self.admin)
+        self.client.credentials(
+            HTTP_AUTHORIZATION=f"Bearer {refresh.access_token}"
+        )
+
+    def test_create_returns_405(self):
+        data = {
+            "username": "newuser",
+            "email": "new@example.com",
+            "password": "TestPass123!",
+        }
+        response = self.client.post(self.url, data)
+
+        self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+        self.assertIn("detail", response.data)
+        self.assertFalse(User.objects.filter(username="newuser").exists())
+
+
+class TestUserUpdate(APITestCase):
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            username="admin",
+            email="admin@example.com",
+            password="TestPass123!",
+            role="admin",
+        )
+        self.student = User.objects.create_user(
+            username="student",
+            email="student@example.com",
+            password="TestPass123!",
+            role="student",
+        )
+
+    def _auth_as(self, user):
+        refresh = RefreshToken.for_user(user)
+        self.client.credentials(
+            HTTP_AUTHORIZATION=f"Bearer {refresh.access_token}"
+        )
+
+    def test_update_as_admin_can_change_role_and_is_active(self):
+        self._auth_as(self.admin)
+        url = reverse("user-detail", kwargs={"id": self.student.id})
+        data = {"role": "admin", "is_active": False}
+        response = self.client.patch(url, data)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.student.refresh_from_db()
+        self.assertEqual(self.student.role, "admin")
+        self.assertFalse(self.student.is_active)
+
+    def test_update_as_owner_only_own_fields(self):
+        self._auth_as(self.student)
+        url = reverse("user-detail", kwargs={"id": self.student.id})
+        data = {"bio": "Моё описание", "role": "admin"}
+        response = self.client.patch(url, data)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["bio"], "Моё описание")
+        self.student.refresh_from_db()
+        self.assertEqual(self.student.bio, "Моё описание")
+        self.assertEqual(self.student.role, "student")
+
+    def test_update_as_student_other_user_forbidden(self):
+        self._auth_as(self.student)
+        url = reverse("user-detail", kwargs={"id": self.admin.id})
+        data = {"bio": "Хак"}
+        response = self.client.patch(url, data)
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+
+class TestUserRetrieve404(APITestCase):
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            username="admin",
+            email="admin@example.com",
+            password="TestPass123!",
+            role="admin",
+        )
+        refresh = RefreshToken.for_user(self.admin)
+        self.client.credentials(
+            HTTP_AUTHORIZATION=f"Bearer {refresh.access_token}"
+        )
+
+    def test_retrieve_nonexistent_returns_404(self):
+        url = reverse("user-detail", kwargs={"id": 99999})
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+
+class TestUserListFilter(APITestCase):
+    url = reverse("user-list")
+
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            username="admin",
+            email="admin@example.com",
+            password="TestPass123!",
+            role="admin",
+        )
+        User.objects.create_user(
+            username="student1",
+            email="student1@example.com",
+            password="TestPass123!",
+            role="student",
+        )
+        User.objects.create_user(
+            username="student2",
+            email="student2@example.com",
+            password="TestPass123!",
+            role="student",
+        )
+        refresh = RefreshToken.for_user(self.admin)
+        self.client.credentials(
+            HTTP_AUTHORIZATION=f"Bearer {refresh.access_token}"
+        )
+
+    def test_list_filter_by_role(self):
+        response = self.client.get(self.url, {"role": "student"})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        usernames = [u["username"] for u in response.data["results"]]
+        self.assertIn("student1", usernames)
+        self.assertIn("student2", usernames)
+        self.assertNotIn("admin", usernames)
+
+    def test_list_search_by_username(self):
+        response = self.client.get(self.url, {"search": "student1"})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        usernames = [u["username"] for u in response.data["results"]]
+        self.assertIn("student1", usernames)
+        self.assertNotIn("student2", usernames)
