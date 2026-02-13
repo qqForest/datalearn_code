@@ -1,0 +1,7 @@
+from django.apps import AppConfig
+
+
+class CodeRunnerConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "apps.code_runner"
+    verbose_name = "Запуск кода"
