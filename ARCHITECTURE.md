@@ -235,8 +235,11 @@ POST   /api/auth/logout/
 # Пользователи
 GET    /api/users/me/              → текущий профиль
 PUT    /api/users/me/              → обновление профиля
-GET    /api/users/                 → список (только админ)
+GET    /api/users/                 → список (только админ), фильтры: role, search
 GET    /api/users/:id/             → профиль юзера (админ)
+PUT    /api/users/:id/             → обновление пользователя (админ или владелец)
+PATCH  /api/users/:id/             → частичное обновление (админ или владелец)
+DELETE /api/users/:id/             → удаление/деактивация (админ или владелец)
 
 # Курсы
 GET    /api/courses/               → каталог (фильтры, пагинация)

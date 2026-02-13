@@ -47,3 +47,19 @@ class UserUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ["email", "first_name", "last_name", "avatar", "bio"]
+
+
+class UserAdminUpdateSerializer(serializers.ModelSerializer):
+    """Обновление пользователя админом: роль, is_active и поля профиля."""
+
+    class Meta:
+        model = User
+        fields = [
+            "email",
+            "first_name",
+            "last_name",
+            "avatar",
+            "bio",
+            "role",
+            "is_active",
+        ]
