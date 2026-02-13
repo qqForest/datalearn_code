@@ -2,6 +2,7 @@
 
 - e8cbe3c feat(users): user management API, admin update, filters, POST disabled
 - ef1c0ef test(users): tests for list, retrieve, update, create 405, filters
+- 2b12a1f docs(users): API documentation users.md, changelog with commit refs
 
 Автор: claude
 
