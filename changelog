@@ -1,3 +1,86 @@
+## [2026-02-13] CONFIG: Коммиты по управлению пользователями (API)
+
+- e8cbe3c feat(users): user management API, admin update, filters, POST disabled
+- ef1c0ef test(users): tests for list, retrieve, update, create 405, filters
+
+Автор: claude
+
+## [2026-02-13] DOCS: Документация API управления пользователями
+
+- Создан docs/backend/users.md с полным описанием API управления пользователями
+- Описаны endpoint'ы: /api/users/me/, GET/PUT/PATCH/DELETE /api/users/, /api/users/:id/, фильтры role и search
+- Добавлена матрица доступа по ролям (гость, студент, админ)
+- Описаны сериализаторы (List, Detail, Update, AdminUpdate), фильтр UserFilter, права IsAdmin и IsOwnerOrAdmin
+- Указано, что POST /api/users/ возвращает 405 и регистрация только через /api/auth/register/
+
+Автор: claude
+
+## [2026-02-13] FEAT: Управление пользователями (API) — админ-обновление, фильтры, запрет POST
+
+**backend/apps/users/serializers.py**
+- Добавлен UserAdminUpdateSerializer с полями: email, first_name, last_name, avatar, bio, role, is_active — для обновления пользователя админом (роль и активность недоступны в UserUpdateSerializer для обычного пользователя).
+
+**backend/apps/users/views.py**
+- Переопределён get_serializer(): при действиях update/partial_update, если запрос от админа и редактируется не сам себя, возвращается UserAdminUpdateSerializer; иначе — UserUpdateSerializer. Объект пользователя берётся из args[0] или kwargs["instance"] (DRF передаёт instance первым позиционным аргументом).
+- Переопределён create(): всегда возвращает 405 Method Not Allowed с сообщением «Метод не разрешён. Используйте POST /api/auth/register/.» — создание пользователей только через регистрацию.
+- Подключён filterset_class = UserFilter для фильтрации и поиска списка пользователей.
+
+**backend/apps/users/filters.py** (новый файл)
+- Добавлен UserFilter (django_filters.FilterSet): фильтр role (ChoiceFilter по User.ROLE_CHOICES), поиск search (метод filter_search по username и email через icontains). Подключён к ViewSet.
+
+**backend/tests/users/test_views.py**
+- TestUserCreate: test_create_returns_405 — POST /api/users/ от админа возвращает 405, пользователь не создаётся.
+- TestUserUpdate: test_update_as_admin_can_change_role_and_is_active — админ PATCH другого пользователя с role и is_active успешно меняет их в БД; test_update_as_owner_only_own_fields — владелец может менять только свои поля (bio и т.д.), поле role игнорируется; test_update_as_student_other_user_forbidden — студент при PATCH чужого пользователя получает 403.
+- TestUserRetrieve404: test_retrieve_nonexistent_returns_404 — GET /api/users/99999/ от админа возвращает 404.
+- TestUserListFilter: test_list_filter_by_role — GET /api/users/?role=student возвращает только студентов; test_list_search_by_username — GET /api/users/?search=student1 возвращает пользователей по совпадению username/email.
+
+**ARCHITECTURE.md**
+- В блок «Пользователи» добавлены: PUT/PATCH/DELETE /api/users/:id/ (обновление и удаление — админ или владелец), уточнены фильтры списка (role, search).
+
+**Тесты по работе «Управление пользователями (API)» (TASKS: список пользователей, получение/обновление по ID)**
+
+Команда прогона: `python manage.py test tests.users.test_views -v2`. Результат: **20 тестов, все OK.**
+
+- **TestUserMe** (профиль текущего пользователя /me, косвенно связан с обновлением)
+  - test_get_me — GET /api/users/me/ под авторизованным пользователем → 200, в ответе username, email, bio. **OK**
+  - test_get_me_unauthenticated — GET /api/users/me/ без токена → 401. **OK**
+  - test_update_me — PUT /api/users/me/ с bio, first_name → 200, данные обновлены в ответе. **OK**
+  - test_patch_me — PATCH /api/users/me/ с bio → 200, bio обновлён. **OK**
+  - test_update_me_cannot_change_role — PATCH /api/users/me/ с role=admin от студента не меняет роль в БД (UserUpdateSerializer не содержит role). **OK**
+
+- **TestUserList** (получение списка пользователей)
+  - test_list_as_admin — GET /api/users/ под админом → 200, в results есть admin и student. **OK**
+  - test_list_as_student_forbidden — GET /api/users/ под студентом → 403. **OK**
+  - test_list_unauthenticated — GET /api/users/ без токена → 401. **OK**
+  - test_list_excludes_inactive — неактивные пользователи не попадают в список. **OK**
+
+- **TestUserRetrieve** (получение пользователя по ID)
+  - test_retrieve_as_admin — GET /api/users/:id/ под админом → 200, в ответе username целевого пользователя. **OK**
+  - test_retrieve_as_student_forbidden — GET /api/users/:id/ чужого пользователя под студентом → 403. **OK**
+
+- **TestUserRetrieve404** (получение по несуществующему ID)
+  - test_retrieve_nonexistent_returns_404 — GET /api/users/99999/ под админом → 404. **OK**
+
+- **TestUserUpdate** (обновление пользователя по ID)
+  - test_update_as_admin_can_change_role_and_is_active — PATCH /api/users/:id/ от админа с role, is_active → 200, в БД у пользователя обновлены role и is_active (UserAdminUpdateSerializer). **OK**
+  - test_update_as_owner_only_own_fields — PATCH своего профиля по ID с bio и role → 200, bio обновлён, role остаётся student (UserUpdateSerializer). **OK**
+  - test_update_as_student_other_user_forbidden — PATCH чужого пользователя под студентом → 403. **OK**
+
+- **TestUserCreate** (запрет создания через API)
+  - test_create_returns_405 — POST /api/users/ от админа с данными пользователя → 405, пользователь не создаётся в БД. **OK**
+
+- **TestUserDelete** (удаление по ID, смежная логика прав)
+  - test_delete_as_admin — DELETE /api/users/:id/ от админа → 204. **OK**
+  - test_delete_as_student_forbidden — DELETE чужого пользователя под студентом → 403. **OK**
+
+- **TestUserListFilter** (фильтрация и поиск списка)
+  - test_list_filter_by_role — GET /api/users/?role=student под админом → 200, в results только студенты (student1, student2), без admin. **OK**
+  - test_list_search_by_username — GET /api/users/?search=student1 под админом → 200, в results только student1. **OK**
+
+**Итог прогона:** Ran 20 tests in ~46s. OK. Destroying test database… — без ошибок и падений.
+
+Автор: claude
+
 ## [2026-02-13] DOCS: Документация системы аутентификации для разработчиков
 
 - Создан docs/backend/auth.md с полным описанием auth API
