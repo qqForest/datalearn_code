@@ -1,8 +1,16 @@
+## [2026-02-13] CONFIG: Пуш ветки sergey в origin
+
+- Выполнен push: origin sergey (3aa7805..9d72610)
+- Запушены 4 коммита по управлению пользователями (API): feat, test, docs, changelog
+
+Автор: claude
+
 ## [2026-02-13] CONFIG: Коммиты по управлению пользователями (API)
 
 - e8cbe3c feat(users): user management API, admin update, filters, POST disabled
 - ef1c0ef test(users): tests for list, retrieve, update, create 405, filters
 - 2b12a1f docs(users): API documentation users.md, changelog with commit refs
+- 9d72610 docs: changelog add docs commit hash to CONFIG entry
 
 Автор: claude
 
