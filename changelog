@@ -1,3 +1,76 @@
+## [2026-02-13] REMOVE: Удалены фронтенд-страницы курсов
+
+- Удалены frontend/src/app/courses/page.tsx (каталог) и frontend/src/app/courses/[id]/page.tsx (деталь курса)
+- Удалены frontend/src/app/admin/courses/page.tsx, new/page.tsx, [id]/edit/page.tsx (админ: список, создание, редактирование)
+
+Автор: claude
+
+## [2026-02-13] DOCS: Документация модуля курсов
+
+- Создан docs/backend/courses.md с описанием реализованной функциональности
+- Описаны модели (Tag, Course, CourseEnrollment), права доступа, матрица доступа
+- Документированы все endpoint'ы: GET/POST /api/courses/, GET/PUT/PATCH/DELETE /api/courses/{id}/, POST /api/courses/{id}/enroll/
+- Указаны query-параметры фильтрации и пагинации, примеры запросов и ответов
+- Добавлен раздел про фронтенд: страницы, компоненты, типы, API-клиент и тесты
+
+Автор: claude
+
+## [2026-02-13] TEST: Проведённые тесты и результаты
+
+Команда: `python manage.py test tests -v2`. Результат: **53 теста пройдены, 0 падений**.
+
+**tests.auth (17 тестов):**
+- TestLoginView: test_login_nonexistent_user, test_login_success, test_login_wrong_password — результат OK.
+- TestLogoutView: test_logout_invalid_token, test_logout_success, test_logout_unauthenticated, test_logout_without_refresh_token — OK.
+- TestRegisterView: test_register_duplicate_email, test_register_duplicate_username, test_register_missing_email, test_register_password_hashed, test_register_password_mismatch, test_register_success, test_register_weak_password, test_register_with_optional_fields — OK.
+- TestTokenRefreshView: test_refresh_invalid_token, test_refresh_success — OK.
+
+**tests.courses (24 теста), класс TestCourseViewSet:**
+- Список (list): test_list_success — 200, в ответе только опубликованные курсы; test_list_pagination — есть results и count; test_list_filter_level — фильтр level=beginner, все записи с level beginner; test_list_filter_language — фильтр language=python; test_list_filter_search — поиск по title, в результатах есть совпадение; test_list_as_admin_sees_all — под админом в списке и опубликованные, и неопубликованные. Результат всех — OK.
+- Деталь (retrieve): test_retrieve_success — 200, поля title, slug, author, lessons_count; test_retrieve_404 — несуществующий id даёт 404; test_retrieve_unpublished_404_for_anonymous — неопубликованный курс для анонима 404; test_retrieve_unpublished_200_for_admin — неопубликованный курс для админа 200. Результат — OK.
+- Создание (create): test_create_success — админ POST, 201, курс в БД, author=request.user; test_create_as_student_forbidden — студент POST — 403; test_create_unauthenticated_forbidden — без токена — 401; test_create_missing_title — без title — 400; test_create_title_too_short — title короче 3 символов — 400. Результат — OK.
+- Обновление (update): test_update_success — админ PUT, 200, данные в БД обновлены; test_partial_update_success — админ PATCH, 200; test_update_as_student_forbidden — студент PATCH — 403. Результат — OK.
+- Удаление (delete): test_delete_success — админ DELETE, 204, запись удалена из БД; test_delete_as_student_forbidden — студент DELETE — 403. Результат — OK.
+- Подписка (enroll): test_enroll_success — авторизованный POST enroll, 201, запись CourseEnrollment создана; test_enroll_already_enrolled_409 — повторный enroll — 409, в ответе detail; test_enroll_unauthenticated_401 — без токена — 401. Результат — OK.
+
+**tests.users (12 тестов):**
+- TestUserMe: test_get_me, test_get_me_unauthenticated, test_update_me, test_patch_me, test_update_me_cannot_change_role — OK.
+- TestUserList: test_list_as_admin, test_list_as_student_forbidden, test_list_unauthenticated, test_list_excludes_inactive — OK.
+- TestUserRetrieve: test_retrieve_as_admin, test_retrieve_as_student_forbidden — OK.
+- TestUserDelete: test_delete_as_admin, test_delete_as_student_forbidden — OK.
+
+Итог: все 53 теста завершились успешно (exit code 0).
+
+Автор: claude
+
+## [2026-02-13] FIX: Явный ordering в CourseViewSet для пагинации
+
+- В backend/apps/courses/views.py добавлен .order_by("-created_at") в get_queryset()
+- Устранено предупреждение DRF UnorderedObjectListWarning при пагинации списка курсов
+
+Автор: claude
+
+## [2026-02-13] FEAT: Реализованы курсы (API, каталог, деталь, подписка, админ CRUD)
+
+- Backend: сериализаторы CourseList, CourseDetail, CourseCreateUpdate, TagShort в backend/apps/courses/serializers.py
+- Backend: CourseFilter в backend/apps/courses/filters.py (level, language, search, is_published, tags)
+- Backend: IsAdminOrReadOnly в backend/apps/courses/permissions.py
+- Backend: CourseViewSet с CRUD и action enroll в backend/apps/courses/views.py
+- Backend: зарегистрирован CourseViewSet в backend/apps/courses/urls.py
+- Backend: тесты TestCourseViewSet в backend/tests/courses/test_views.py
+- Frontend: типы Course, CourseList, Tag в frontend/src/types/course.ts
+- Frontend: getAccessToken/setAccessToken в frontend/src/lib/auth.ts
+- Frontend: getCourses, getCourse, createCourse, updateCourse, deleteCourse, enrollCourse в frontend/src/lib/api.ts
+- Frontend: CourseCard в frontend/src/components/CourseCard.tsx
+- Frontend: каталог курсов с фильтрами в frontend/src/app/courses/page.tsx
+- Frontend: детальная страница курса с подпиской в frontend/src/app/courses/[id]/page.tsx
+- Frontend: админ-панель (дашборд) в frontend/src/app/admin/page.tsx
+- Frontend: список курсов админа в frontend/src/app/admin/courses/page.tsx
+- Frontend: создание курса в frontend/src/app/admin/courses/new/page.tsx
+- Frontend: редактирование курса в frontend/src/app/admin/courses/[id]/edit/page.tsx
+
+Автор: claude
+
 ## [2026-02-13] DOCS: Документация системы аутентификации для разработчиков
 
 - Создан docs/backend/auth.md с полным описанием auth API
