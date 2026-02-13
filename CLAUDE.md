@@ -442,6 +442,153 @@ from apps.courses.models import Course
 | Тест-класс       | `Test*`                    | `TestCourseViewSet`        |
 | Тест-метод       | `test_*`                   | `test_create_course`       |
 
+#### Тесты — ОБЯЗАТЕЛЬНО
+
+Тесты пишутся **при каждой** реализации нового приложения, модели, эндпоинта или изменении существующего поведения. Без тестов код не считается завершённым.
+
+##### Когда писать тесты
+
+- Новая модель → `test_models.py`
+- Новый ViewSet / APIView / эндпоинт → `test_views.py`
+- Новый сериализатор с кастомной валидацией → `test_serializers.py`
+- Исправление бага → тест, воспроизводящий баг
+
+##### Расположение файлов
+
+```
+backend/tests/
+├── __init__.py
+├── auth/
+│   ├── __init__.py
+│   └── test_views.py
+├── courses/
+│   ├── __init__.py
+│   ├── test_models.py
+│   └── test_views.py
+└── ...
+```
+
+Зеркально повторяет `backend/apps/`. Файл `__init__.py` — обязателен в каждой директории.
+
+##### Базовый класс и структура
+
+```python
+from django.urls import reverse
+from rest_framework import status
+from rest_framework.test import APITestCase
+from rest_framework_simplejwt.tokens import RefreshToken
+
+from apps.users.models import User
+
+
+class TestCourseViewSet(APITestCase):
+    url = reverse("course-list")  # URL как атрибут класса, если используется во всех тестах
+
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            username="admin",
+            email="admin@example.com",
+            password="TestPass123!",
+            role="admin",
+        )
+        self.student = User.objects.create_user(
+            username="student",
+            email="student@example.com",
+            password="TestPass123!",
+        )
+
+    def _auth_as(self, user):
+        """Хелпер авторизации — если тесты требуют разных ролей."""
+        refresh = RefreshToken.for_user(user)
+        self.client.credentials(
+            HTTP_AUTHORIZATION=f"Bearer {refresh.access_token}"
+        )
+
+    def test_list_success(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+```
+
+##### Правила написания
+
+- Наследоваться от `APITestCase` (DRF), не от `TestCase` (Django)
+- Один тест-класс = один ViewSet / одна логическая группа endpoint'ов
+- Один тест-метод = один сценарий (не мешать успех и ошибку в одном тесте)
+- `setUp()` — создание пользователей и тестовых данных, вызывается перед каждым тестом
+- Авторизация через JWT: `RefreshToken.for_user(user)` → `self.client.credentials(HTTP_AUTHORIZATION=...)`
+- Если в тестах нужны разные роли — вынести хелпер `_auth_as(self, user)`
+- URL через `reverse()`, не хардкодить строки
+- Общий URL вынести в атрибут класса: `url = reverse("course-list")`
+- Динамические URL (с id/slug) строить в тесте: `reverse("user-detail", kwargs={"id": self.user.id})`
+
+##### Обязательные сценарии для каждого ViewSet
+
+| Действие | Что тестировать |
+|---|---|
+| list | Успешный запрос, пагинация (проверка `results`), фильтрация если есть |
+| retrieve | Успешный запрос, 404 для несуществующего |
+| create | Успех с валидными данными, 400 при невалидных, проверка созданного объекта в БД |
+| update | Успех, частичное обновление (PATCH), игнорирование read_only полей |
+| delete | Успех, проверка удаления из БД |
+| permissions | 401 для неавторизованного, 403 для недостаточных прав, успех для корректной роли |
+| @action | Каждый кастомный action — успех + ошибочные сценарии |
+
+##### Именование тест-классов и методов
+
+| Что | Формат | Пример |
+|---|---|---|
+| Тест-класс для ViewSet | `Test<Сущность><Действие>` | `TestCourseList`, `TestCourseCreate` |
+| Тест-класс для группы | `Test<Сущность><Область>` | `TestUserMe`, `TestUserPermissions` |
+| Тест-метод: успех | `test_<действие>_success` | `test_create_success` |
+| Тест-метод: ошибка | `test_<действие>_<причина>` | `test_create_missing_title` |
+| Тест-метод: доступ | `test_<действие>_as_<роль>` | `test_list_as_student_forbidden` |
+| Тест-метод: доступ | `test_<действие>_unauthenticated` | `test_list_unauthenticated` |
+
+##### Проверки (assertions)
+
+```python
+# Статус-код — ВСЕГДА первая проверка
+self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+# Данные в ответе
+self.assertEqual(response.data["username"], "testuser")
+self.assertIn("access", response.data)
+
+# Состояние БД после запроса
+self.assertTrue(User.objects.filter(username="newuser").exists())
+user.refresh_from_db()
+self.assertEqual(user.bio, "Обновлено")
+
+# Пагинированный список — данные в response.data["results"]
+usernames = [u["username"] for u in response.data["results"]]
+self.assertIn("admin", usernames)
+self.assertNotIn("inactive", usernames)
+```
+
+##### Запуск тестов
+
+После реализации любой фичи — **обязательно** прогнать тесты:
+
+```bash
+# Тесты конкретного приложения
+python manage.py test tests.courses -v2
+
+# Все тесты проекта
+python manage.py test tests -v2
+```
+
+Флаг `-v2` — обязателен при прогоне (показывает каждый тест). Все тесты должны проходить перед коммитом.
+
+##### Что НЕ делать в тестах
+
+- Не тестировать стандартное поведение Django/DRF (встроенная пагинация, стандартные валидаторы)
+- Не создавать fixtures-файлы — данные создавать в `setUp()`
+- Не мокать ORM без крайней необходимости
+- Не писать тесты ради покрытия — тестировать бизнес-логику и permissions
+
+---
+
 ### Фронтенд (Next.js)
 - App Router, страницы в `frontend/src/app/`
 - Переиспользуемые компоненты в `frontend/src/components/`
