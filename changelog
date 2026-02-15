@@ -1,3 +1,16 @@
+## [2026-02-15] FEAT: POST /api/run-code/ и Docker-песочница
+
+- Добавлен endpoint POST /api/run-code/ (RunCodeView) в backend/apps/code_runner/views.py
+- Сериализатор RunCodeSerializer (code, language: python/javascript), лимит длины кода в backend/apps/code_runner/serializers.py
+- Celery-задача run_user_code в backend/apps/code_runner/tasks.py
+- Модуль docker_sandbox.py: запуск кода в изолированном контейнере (python:3.12-slim, node:20-slim), лимиты 10 сек / 128 МБ, возврат stdout/stderr/status
+- Зависимость docker>=7.0.0 в backend/requirements.txt
+- Настройки CODE_RUNNER_* в config/settings/base.py
+- Монтирование /var/run/docker.sock для сервиса celery в docker-compose.yml
+- Тесты в backend/tests/code_runner/test_views.py (success, 401, 400)
+
+Автор: claude
+
 ## [2026-02-15] CONFIG: Пуш ветки sergey в origin
 
 - Выполнен push: origin sergey (963cd6d..d18488d)

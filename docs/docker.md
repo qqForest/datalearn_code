@@ -38,6 +38,8 @@ docker compose up -d --build
 docker compose up db redis backend celery
 ```
 
+Для выполнения пользовательского кода (POST /api/run-code/) Celery-воркеру нужен доступ к Docker: в `docker-compose.yml` для сервиса `celery` смонтирован сокет `/var/run/docker.sock`. На Linux это работает «из коробки»; на Windows без WSL2 запуск кода в песочнице может требовать отдельной настройки или запуска воркера в среде с Docker.
+
 ### Остановка
 
 ```bash
