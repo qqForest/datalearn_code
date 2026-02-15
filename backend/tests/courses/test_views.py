@@ -4,7 +4,7 @@ from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.models import User
-from apps.courses.models import Course, Tag
+from apps.courses.models import Course, CourseEnrollment, Tag
 
 
 def _auth_as(client, user):
@@ -356,3 +356,56 @@ class TestCourseDelete(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertTrue(Course.objects.filter(slug="to-delete").exists())
+
+
+class TestCourseEnroll(APITestCase):
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            username="admin",
+            email="admin@example.com",
+            password="TestPass123!",
+            role="admin",
+        )
+        self.student = User.objects.create_user(
+            username="student",
+            email="student@example.com",
+            password="TestPass123!",
+        )
+        self.course = Course.objects.create(
+            title="Enroll Course",
+            slug="enroll-course",
+            description="Desc",
+            author=self.admin,
+            is_published=True,
+        )
+
+    def _auth_as(self, user):
+        _auth_as(self.client, user)
+
+    def test_enroll_success(self):
+        self._auth_as(self.student)
+        url = reverse("course-enroll", kwargs={"slug": self.course.slug})
+        response = self.client.post(url)
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data["detail"], "Записаны.")
+        self.assertTrue(
+            CourseEnrollment.objects.filter(
+                user=self.student, course=self.course
+            ).exists()
+        )
+
+    def test_enroll_already_enrolled(self):
+        CourseEnrollment.objects.create(user=self.student, course=self.course)
+        self._auth_as(self.student)
+        url = reverse("course-enroll", kwargs={"slug": self.course.slug})
+        response = self.client.post(url)
+
+        self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
+        self.assertEqual(response.data["detail"], "Уже записаны.")
+
+    def test_enroll_unauthenticated(self):
+        url = reverse("course-enroll", kwargs={"slug": self.course.slug})
+        response = self.client.post(url)
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
