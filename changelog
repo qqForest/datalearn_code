@@ -1,3 +1,10 @@
+## [2026-02-15] CONFIG: Пуш ветки sergey в origin
+
+- Выполнен push: origin sergey (4ecae5c..4790f0c)
+- Запушены 3 коммита по CRUD API курсов: feat(courses), test(courses), docs
+
+Автор: claude
+
 ## [2026-02-15] FEAT: CRUD API курсов
 
 - Добавлен CourseViewSet (list, retrieve, create, update, delete) в backend/apps/courses/views.py
