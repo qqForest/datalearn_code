@@ -1,3 +1,11 @@
+## [2026-02-15] FEAT: Подписка на курс (enroll)
+
+- Добавлен action enroll в CourseViewSet (POST /api/courses/<slug>/enroll/) в backend/apps/courses/views.py
+- Подписка через CourseEnrollment.get_or_create, при повторной подписке возвращается 409
+- Добавлены тесты TestCourseEnroll в backend/tests/courses/test_views.py (success, already enrolled, unauthenticated)
+
+Автор: claude
+
 ## [2026-02-15] CONFIG: Пуш ветки sergey в origin
 
 - Выполнен push: origin sergey (4ecae5c..4790f0c)

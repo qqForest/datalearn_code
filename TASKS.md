@@ -44,8 +44,8 @@
   - [x] (2026-02-15) Фильтрация (уровень, язык, теги, поиск)
   - [x] (2026-02-15) Permissions (IsAdminOrReadOnly)
   - [x] (2026-02-15) Тесты
-- [ ] Подписка на курс (POST /api/courses/:id/enroll/)
-  - [ ] Тесты
+- [x] (2026-02-15) Подписка на курс (POST /api/courses/:id/enroll/)
+  - [x] (2026-02-15) Тесты
 
 ### 5. Уроки (backend)
 - [x] (2026-02-13) Модели (Lesson, CodeTask, Hint)
