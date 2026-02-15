@@ -7,3 +7,11 @@ def normalize_output(text: str) -> str:
 
 def output_matches(expected: str, actual: str) -> bool:
     return normalize_output(expected) == normalize_output(actual)
+
+
+def award_achievement_if_eligible(user, condition_type: str):
+    from apps.progress.models import Achievement, UserAchievement
+
+    achievement = Achievement.objects.filter(condition__type=condition_type).first()
+    if achievement:
+        UserAchievement.objects.get_or_create(user=user, achievement=achievement)

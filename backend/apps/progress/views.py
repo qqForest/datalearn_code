@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.generics import ListAPIView
@@ -9,9 +9,13 @@ from rest_framework.views import APIView
 
 from apps.code_runner.tasks import run_user_code
 from apps.lessons.models import CodeTask, Lesson
-from apps.progress.models import UserProgress
+from apps.progress.models import Achievement, UserAchievement, UserProgress
 from apps.progress.permissions import IsEnrolledInLessonCourseOrAdmin
-from apps.progress.serializers import SubmitLessonSerializer, UserProgressListSerializer
+from apps.progress.serializers import (
+    AchievementListSerializer,
+    SubmitLessonSerializer,
+    UserProgressListSerializer,
+)
 from apps.progress.services import output_matches
 
 
@@ -119,3 +123,17 @@ class ProgressListView(ListAPIView):
             except ValueError:
                 qs = qs.filter(lesson__course__slug=course)
         return qs.order_by("-updated_at")
+
+
+class AchievementListView(ListAPIView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = AchievementListSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+        return Achievement.objects.prefetch_related(
+            Prefetch(
+                "users",
+                queryset=UserAchievement.objects.filter(user=user),
+            )
+        ).all()
