@@ -38,12 +38,12 @@
 
 ### 4. Курсы (backend)
 - [x] (2026-02-13) Модели (Course, Tag, CourseEnrollment)
-- [ ] CRUD API курсов
-  - [ ] CourseViewSet (list, retrieve, create, update, delete)
-  - [ ] Сериализаторы (CourseListSerializer, CourseDetailSerializer)
-  - [ ] Фильтрация (уровень, язык, теги, поиск)
-  - [ ] Permissions (IsAdminOrReadOnly)
-  - [ ] Тесты
+- [x] (2026-02-15) CRUD API курсов
+  - [x] (2026-02-15) CourseViewSet (list, retrieve, create, update, delete)
+  - [x] (2026-02-15) Сериализаторы (CourseListSerializer, CourseDetailSerializer)
+  - [x] (2026-02-15) Фильтрация (уровень, язык, теги, поиск)
+  - [x] (2026-02-15) Permissions (IsAdminOrReadOnly)
+  - [x] (2026-02-15) Тесты
 - [ ] Подписка на курс (POST /api/courses/:id/enroll/)
   - [ ] Тесты
 

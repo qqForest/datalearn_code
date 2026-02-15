@@ -1,3 +1,18 @@
+## [2026-02-15] FEAT: CRUD API курсов
+
+- Добавлен CourseViewSet (list, retrieve, create, update, delete) в backend/apps/courses/views.py
+- Сериализаторы CourseListSerializer, CourseDetailSerializer, TagShortSerializer в backend/apps/courses/serializers.py
+- Фильтрация по уровню, языку, тегам и поиск в backend/apps/courses/filters.py
+- Permissions IsAdminOrReadOnly в backend/apps/courses/permissions.py
+- Маршрут courses зарегистрирован в backend/apps/courses/urls.py (lookup по slug)
+- Тесты в backend/tests/courses/test_views.py (list, retrieve, create, update, delete, фильтры, права доступа)
+
+Коммиты:
+- 5fdd507 feat(courses): CRUD API курсов
+- 02c9273 test(courses): tests for CourseViewSet
+
+Автор: claude
+
 ## [2026-02-13] CONFIG: Пуш ветки sergey в origin
 
 - Выполнен push: origin sergey (3aa7805..9d72610)
