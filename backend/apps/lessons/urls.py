@@ -1,8 +1,16 @@
-from django.urls import path, include
-from rest_framework.routers import DefaultRouter
+from django.urls import path
 
-router = DefaultRouter()
+from apps.lessons.views import LessonViewSet
 
 urlpatterns = [
-    path("", include(router.urls)),
+    path(
+        "courses/<slug:course_slug>/lessons/",
+        LessonViewSet.as_view({"get": "list"}),
+        name="course-lesson-list",
+    ),
+    path(
+        "courses/<slug:course_slug>/lessons/<int:pk>/",
+        LessonViewSet.as_view({"get": "retrieve"}),
+        name="course-lesson-detail",
+    ),
 ]
