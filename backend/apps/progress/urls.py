@@ -1,8 +1,12 @@
-from django.urls import path, include
-from rest_framework.routers import DefaultRouter
+from django.urls import path
 
-router = DefaultRouter()
+from apps.progress.views import ProgressListView, SubmitLessonView
 
 urlpatterns = [
-    path("", include(router.urls)),
+    path("progress/", ProgressListView.as_view(), name="progress-list"),
+    path(
+        "lessons/<int:lesson_id>/submit/",
+        SubmitLessonView.as_view(),
+        name="lesson-submit",
+    ),
 ]
