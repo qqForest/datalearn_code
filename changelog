@@ -1,3 +1,10 @@
+## [2026-02-15] CONFIG: Пуш ветки sergey в origin
+
+- Выполнен push: origin sergey (c60da4a..2661631)
+- Запушены 4 коммита по подписке на курс: feat(courses) enroll, test(courses), docs
+
+Автор: claude
+
 ## [2026-02-15] FEAT: Подписка на курс (enroll)
 
 - Добавлен action enroll в CourseViewSet (POST /api/courses/<slug>/enroll/) в backend/apps/courses/views.py
