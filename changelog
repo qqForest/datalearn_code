@@ -1,3 +1,10 @@
+## [2026-02-15] CONFIG: Пуш ветки sergey в origin
+
+- Выполнен push: origin sergey (963cd6d..d18488d)
+- Запушены 3 коммита по API уроков: feat(lessons), test(lessons), docs
+
+Автор: claude
+
 ## [2026-02-15] FEAT: API уроков
 
 - LessonViewSet (list, retrieve) в backend/apps/lessons/views.py
