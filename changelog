@@ -4,6 +4,11 @@
 - Подписка через CourseEnrollment.get_or_create, при повторной подписке возвращается 409
 - Добавлены тесты TestCourseEnroll в backend/tests/courses/test_views.py (success, already enrolled, unauthenticated)
 
+Коммиты:
+- 4de8e0e feat(courses): подписка на курс (POST enroll)
+- f9581d5 test(courses): тесты для enroll
+- docs: TASKS и changelog — подписка на курс
+
 Автор: claude
 
 ## [2026-02-15] CONFIG: Пуш ветки sergey в origin
