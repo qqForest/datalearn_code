@@ -1,3 +1,14 @@
+## [2026-02-15] FEAT: Достижения — API и автоначисление
+
+- Добавлен GET /api/achievements/ — список достижений с полями earned и earned_at для текущего пользователя (backend/apps/progress/views.py, serializers.py, urls.py)
+- Сервис award_achievement_if_eligible в backend/apps/progress/services.py (по condition.type)
+- Сигналы в backend/apps/progress/signals.py: первый завершённый урок (first_lesson), первая запись на курс (first_course); подключение в apps.py ready()
+- Data-миграция 0003_populate_initial_achievements — два начальных достижения (Первый урок, Первый курс)
+- Тесты в backend/tests/progress/test_views.py: GET achievements (success, 401), автоначисление first_course и first_lesson, отсутствие дубликатов
+- Коммиты: feat(progress), test(progress), docs (достижения)
+
+Автор: claude
+
 ## [2026-02-15] CONFIG: Пуш ветки sergey в origin
 
 - Выполнен push: origin sergey (23290a9..b644ed1)
