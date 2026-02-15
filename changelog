@@ -1,3 +1,19 @@
+## [2026-02-15] FEAT: API уроков
+
+- LessonViewSet (list, retrieve) в backend/apps/lessons/views.py
+- Маршруты GET /api/courses/<slug>/lessons/ и GET /api/courses/<slug>/lessons/<id>/ в backend/apps/lessons/urls.py
+- Сериализаторы LessonListSerializer, LessonDetailSerializer, CodeTaskShortSerializer, HintShortSerializer в backend/apps/lessons/serializers.py
+- Вложенные CodeTask и Hint в LessonDetailSerializer (без test_code)
+- Permission IsEnrolledOrAdmin в backend/apps/lessons/permissions.py
+- Тесты в backend/tests/lessons/test_views.py (list/retrieve, enrollment, admin, published-only)
+
+Коммиты:
+- 9bbc05c feat(lessons): API уроков (list, retrieve в контексте курса)
+- 96506b2 test(lessons): тесты для LessonViewSet
+- docs: TASKS и changelog — API уроков
+
+Автор: claude
+
 ## [2026-02-15] CONFIG: Пуш ветки sergey в origin
 
 - Выполнен push: origin sergey (c60da4a..2661631)

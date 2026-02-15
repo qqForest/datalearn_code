@@ -49,12 +49,12 @@
 
 ### 5. Уроки (backend)
 - [x] (2026-02-13) Модели (Lesson, CodeTask, Hint)
-- [ ] API уроков
-  - [ ] LessonViewSet (list, retrieve — в контексте курса)
-  - [ ] Сериализаторы (LessonListSerializer, LessonDetailSerializer)
-  - [ ] Вложенные CodeTask и Hint в детальном сериализаторе
-  - [ ] Permissions (доступ только подписанным на курс)
-  - [ ] Тесты
+- [x] (2026-02-15) API уроков
+  - [x] (2026-02-15) LessonViewSet (list, retrieve — в контексте курса)
+  - [x] (2026-02-15) Сериализаторы (LessonListSerializer, LessonDetailSerializer)
+  - [x] (2026-02-15) Вложенные CodeTask и Hint в детальном сериализаторе
+  - [x] (2026-02-15) Permissions (доступ только подписанным на курс)
+  - [x] (2026-02-15) Тесты
 
 ---
 
