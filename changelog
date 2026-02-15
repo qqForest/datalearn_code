@@ -1,3 +1,15 @@
+## [2026-02-15] FEAT: API прогресса (submit + progress list)
+
+- Добавлен POST /api/lessons/<id>/submit/ — отправка решения, запуск кода через Celery, сравнение вывода с expected_output, обновление UserProgress (backend/apps/progress/views.py, urls.py)
+- Добавлен GET /api/progress/ — список прогресса текущего пользователя с фильтром по курсу (query-параметр course), пагинация (backend/apps/progress/views.py)
+- Permission IsEnrolledInLessonCourseOrAdmin в backend/apps/progress/permissions.py
+- Сериализаторы SubmitLessonSerializer, UserProgressListSerializer, LessonShortSerializer, CourseShortSerializer в backend/apps/progress/serializers.py
+- Сервис сравнения вывода: normalize_output и output_matches в backend/apps/progress/services.py
+- Тесты в backend/tests/progress/test_views.py (submit: success passed/not passed, 401, 403, 404, 400, 504; progress list: success, empty, 401, filter by course)
+- Коммиты: feat(progress), test(progress), docs (TASKS.md, changelog)
+
+Автор: claude
+
 ## [2026-02-15] CONFIG: Пуш ветки sergey в origin
 
 - Выполнен push: origin sergey (8c54a4b..ad77a03)
