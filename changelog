@@ -1,3 +1,10 @@
+## [2026-02-15] CONFIG: Пуш ветки sergey в origin
+
+- Выполнен push: origin sergey (8c54a4b..ad77a03)
+- Запушены 4 коммита по run-code: config(code_runner), feat(code_runner), test(code_runner), docs
+
+Автор: claude
+
 ## [2026-02-15] FEAT: POST /api/run-code/ и Docker-песочница
 
 - Добавлен endpoint POST /api/run-code/ (RunCodeView) в backend/apps/code_runner/views.py
