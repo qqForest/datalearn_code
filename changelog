@@ -1,3 +1,10 @@
+## [2026-02-15] CONFIG: Пуш ветки sergey в origin
+
+- Выполнен push: origin sergey (23290a9..b644ed1)
+- Запушены 3 коммита по API прогресса: feat(progress), test(progress), docs
+
+Автор: claude
+
 ## [2026-02-15] FEAT: API прогресса (submit + progress list)
 
 - Добавлен POST /api/lessons/<id>/submit/ — отправка решения, запуск кода через Celery, сравнение вывода с expected_output, обновление UserProgress (backend/apps/progress/views.py, urls.py)
