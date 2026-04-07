@@ -1,3 +1,6 @@
+import base64
+import json
+
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -145,6 +148,19 @@ class TestLoginView(APITestCase):
         response = self.client.post(self.url, data)
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_login_token_contains_role(self):
+        data = {"username": "testuser", "password": "TestPass123!"}
+        response = self.client.post(self.url, data)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        access_token = response.data["access"]
+        payload_b64 = access_token.split(".")[1]
+        # Дополняем padding до кратного 4
+        payload_b64 += "=" * (4 - len(payload_b64) % 4)
+        payload = json.loads(base64.b64decode(payload_b64))
+        self.assertIn("role", payload)
+        self.assertEqual(payload["role"], self.user.role)
 
 
 class TestTokenRefreshView(APITestCase):
