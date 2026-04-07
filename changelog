@@ -1,3 +1,45 @@
+## [2026-04-07] CONFIG: Настройка CI/CD (GitHub Actions + flake8)
+
+- Создан .github/workflows/ci.yml — запуск линтера и тестов на каждый push/PR
+- Добавлен backend/.flake8 с max-line-length=120
+
+Автор: claude
+
+## [2026-04-07] FEAT: Uploads API — загрузка файлов
+
+- Создан backend/apps/uploads/serializers.py — UploadedFileSerializer с авто-определением типа и валидацией размера (изображения 5 МБ, видео 100 МБ, документы 20 МБ)
+- Реализован backend/apps/uploads/views.py — FileUploadView (POST /api/upload/)
+- Обновлён backend/apps/uploads/urls.py — подключён маршрут
+
+Автор: claude
+
+## [2026-04-07] TEST: Тесты для uploads API
+
+- Написаны тесты в backend/tests/uploads/test_views.py (7 тестов: успех для image/video/document, невалидное расширение, превышение размера, без авторизации, без файла)
+
+Автор: claude
+
+## [2026-04-07] FEAT: JWT — role пользователя в payload токена
+
+- Добавлен CustomTokenObtainPairSerializer в backend/apps/auth/serializers.py
+- Добавлен CustomTokenObtainPairView в backend/apps/auth/views.py
+- Обновлён backend/apps/auth/urls.py — используется кастомный view
+
+Автор: claude
+
+## [2026-04-07] TEST: Тест JWT role в payload
+
+- Добавлен test_login_token_contains_role в backend/tests/auth/test_views.py
+
+Автор: claude
+
+## [2026-02-15] CONFIG: Пуш ветки sergey в origin
+
+- Выполнен push: origin sergey (256a465..31cd9b4)
+- Запушены 3 коммита по достижениям: feat(progress), test(progress), docs
+
+Автор: claude
+
 ## [2026-02-15] FEAT: Достижения — API и автоначисление
 
 - Добавлен GET /api/achievements/ — список достижений с полями earned и earned_at для текущего пользователя (backend/apps/progress/views.py, serializers.py, urls.py)
