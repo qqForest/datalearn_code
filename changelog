@@ -1,3 +1,27 @@
+## [2026-04-15] FIX: Frontend — AuthContext.tsx: register() загружает полный профиль через me()
+
+- FIX(баг 5): AuthContext.register() — вместо setUser(res.user) (частичный объект из ответа register) теперь вызывает usersApi.me() и устанавливает полный User, как это делает login(). Причина: backend /api/auth/register/ возвращает только {id, username, email, role}, тогда как тип User требует ещё first_name, last_name, avatar, bio, is_active, date_joined
+
+Автор: claude
+
+## [2026-04-15] FIX: Frontend — api.ts: 4 бага в refresh queue и return-типах
+
+- FIX(баг 1): refreshQueue при провале рефреша — queued-промисы теперь отклоняются через cb(null), а не зависают вечно. Тип очереди изменён с (token: string) на (token: string | null)
+- FIX(баг 2): lessonsApi.list — return-тип исправлен с LessonShort[] на PaginatedResponse<LessonShort> (бэкенд: глобальная пагинация PAGE_SIZE=20)
+- FIX(баг 3): progressApi.getProgress — return-тип исправлен с UserProgress[] на PaginatedResponse<UserProgress>
+- FIX(баг 4): progressApi.getAchievements — return-тип исправлен с Achievement[] на PaginatedResponse<Achievement>
+
+Автор: claude
+
+## [2026-04-15] FEAT: Frontend — Этап 4 завершён (Auth-страницы: login, register)
+
+- Создан frontend/src/app/auth/login/page.tsx: форма username/password, вызов AuthContext.login(), редирект на /courses, вывод ошибок бэкенда, ссылка на регистрацию
+- Создан frontend/src/app/auth/register/page.tsx: форма username/email/password/password2, вызов AuthContext.register(), вывод ошибок по полям (field-level), ссылка на вход
+- Реальные исправления: явная типизация e в onChange-обработчиках ({ target: { value: string } }) — 2 исправления в login, 4 в register
+- Ложные ошибки IDE (2307, 7026): исчезнут после npm install (нет node_modules)
+
+Автор: claude
+
 ## [2026-04-15] FEAT: Frontend — Этап 3 завершён (layout, UI-компоненты, Navigation)
 
 - Создан frontend/src/app/globals.css: Tailwind directives + Shadcn CSS-переменные для light/dark тем

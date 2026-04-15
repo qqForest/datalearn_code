@@ -59,7 +59,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = async (data: RegisterData) => {
     const res = await authApi.register(data);
     setTokens(res.access, res.refresh);
-    setUser(res.user);
+    const me = await usersApi.me();
+    setUser(me);
   };
 
   return (

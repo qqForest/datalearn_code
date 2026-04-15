@@ -15,8 +15,8 @@ interface RequestOptions {
 }
 
 let isRefreshing = false;
-// FIX: тип callback async, чтобы корректно обрабатывать 204 и ошибки
-let refreshQueue: Array<(token: string) => Promise<void>> = [];
+// token=null сигнализирует провал рефреша — колбэк должен отклонить промис без запроса
+let refreshQueue: Array<(token: string | null) => Promise<void>> = [];
 
 async function refreshAccessToken(): Promise<string | null> {
   const refresh = getRefreshToken();
@@ -87,8 +87,11 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
     // Параллельные запросы встают в очередь пока идёт рефреш
     if (isRefreshing) {
       return new Promise<T>((resolve, reject) => {
-        // FIX: callback теперь async — корректно обрабатывает 204 и ошибки
-        refreshQueue.push(async (token: string) => {
+        refreshQueue.push(async (token: string | null) => {
+          if (token === null) {
+            reject({ detail: 'Сессия истекла. Войдите снова.' });
+            return;
+          }
           try {
             const retryRes = await doFetch(token);
             resolve(await parseResponse<T>(retryRes));
@@ -116,7 +119,9 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
       // Повторяем оригинальный запрос с новым токеном
       return parseResponse<T>(await doFetch(newToken));
     } else {
-      refreshQueue.splice(0);
+      // FIX: передаём null — колбэки сами отклоняют промисы без лишних запросов
+      const queued = refreshQueue.splice(0);
+      queued.forEach((cb) => cb(null));
       throw { detail: 'Сессия истекла. Войдите снова.' };
     }
   }
@@ -209,7 +214,7 @@ export interface SubmitData { code: string; code_task_id?: number; }
 
 export const lessonsApi = {
   list: (courseSlug: string) =>
-    request<LessonShort[]>(`/api/courses/${courseSlug}/lessons/`),
+    request<PaginatedResponse<LessonShort>>(`/api/courses/${courseSlug}/lessons/`),
   getById: (courseSlug: string, lessonId: number) =>
     request<Lesson>(`/api/courses/${courseSlug}/lessons/${lessonId}/`),
   submit: (lessonId: number, data: SubmitData) =>
@@ -230,9 +235,9 @@ export const codeRunnerApi = {
 export const progressApi = {
   getProgress: (courseSlug?: string) => {
     const qs = courseSlug ? `?course=${courseSlug}` : '';
-    return request<UserProgress[]>(`/api/progress/${qs}`);
+    return request<PaginatedResponse<UserProgress>>(`/api/progress/${qs}`);
   },
-  getAchievements: () => request<Achievement[]>('/api/achievements/'),
+  getAchievements: () => request<PaginatedResponse<Achievement>>('/api/achievements/'),
 };
 
 // ─── Uploads API ──────────────────────────────────────────────────────────────
