@@ -80,68 +80,47 @@
   - [x] (2026-02-15) Сигналы для автоначисления (первый урок, первый курс и т.д.)
   - [x] (2026-02-15) Тесты
 
-### 8. Фронтенд — каркас
-- [ ] Инициализация Next.js (package.json, layout, глобальные стили)
-- [ ] AuthContext — хранение JWT, auto-refresh, logout
-- [ ] ThemeContext — светлая/тёмная тема
-- [ ] Компонент Navigation (навбар, аватар, меню)
-- [ ] API-клиент (lib/api.ts — fetch-обёртки с JWT)
-
-### 9. Фронтенд — страницы авторизации
-- [ ] Страница регистрации (/auth/register)
-- [ ] Страница входа (/auth/login)
-- [ ] Редирект после входа, защита роутов
-
-### 10. Фронтенд — каталог курсов
-- [ ] Страница каталога (/courses) — список с фильтрами
-- [ ] Компонент CourseCard
-- [ ] Страница курса (/courses/:id) — описание, уроки, кнопка подписки
-
-### 11. Фронтенд — прохождение урока
-- [ ] Страница урока (/lesson/:id)
-- [ ] Компонент CodeEditor (Monaco Editor)
-- [ ] Компонент MarkdownRenderer (теория урока)
-- [ ] Отправка кода, отображение результата
-- [ ] Компонент LessonSidebar (навигация по урокам)
-- [ ] Система подсказок (Hint)
-
 ---
 
-## P2 — Полезное (улучшает продукт)
+## P2 — Фронтенд (Next.js 14)
 
-### 12. Фронтенд — профиль
-- [ ] Страница профиля (/profile)
-- [ ] Компонент ProgressBar (прогресс по курсам)
-- [ ] Список достижений
-- [ ] Редактирование профиля (аватар, bio)
+> Подробный план с подзадачами: [TASKS_FRONTEND.md](TASKS_FRONTEND.md)
 
-### 13. Фронтенд — админ-панель
-- [ ] Дашборд (/admin) — статистика (юзеры, курсы, активность)
-- [ ] Управление курсами (/admin/courses) — CRUD
-- [ ] Редактор курса (/admin/courses/:id/edit) — уроки, задания, подсказки
-- [ ] Управление студентами (/admin/students) — список, роли
+### 8. Этап 1 — Конфигурация и типы
+- [x] (2026-04-15) package.json, next.config.js, tailwind.config.ts, tsconfig.json, postcss.config.js
+- [x] (2026-04-15) src/types/ — User, Course, Lesson, CodeTask, Tag, Progress, Achievement
+- [x] (2026-04-15) src/lib/utils.ts — утилиты cn(), formatDate()
 
-### 14. Загрузка файлов (backend)
-- [x] (2026-02-13) Модель UploadedFile
-- [x] (2026-04-07) POST /api/upload/ — загрузка изображений и видео
-  - [x] (2026-04-07) Валидация типа и размера файла
-  - [x] (2026-04-07) Хранение (локальное / S3)
-  - [x] (2026-04-07) Тесты
+### 9. Этап 2 — Слой API и аутентификации
+- [x] (2026-04-15) src/lib/auth.ts — JWT storage, decode, refresh
+- [x] (2026-04-15) src/lib/api.ts — fetch-клиент с авто-рефрешем, обёртки всех endpoints
+- [x] (2026-04-15) src/contexts/AuthContext.tsx — текущий пользователь, login/logout
+- [x] (2026-04-15) src/contexts/ThemeContext.tsx — light/dark mode
+- [x] (2026-04-15) src/hooks/useAuth.ts, useToast.ts
 
-### 15. UI/UX — общее
-- [ ] Адаптивный дизайн (мобильные устройства)
-- [ ] Toast-уведомления (успех, ошибка)
-- [ ] Скелетоны загрузки (skeleton loaders)
-- [ ] Обработка ошибок (404, 500, сетевые ошибки)
+### 10. Этап 3 — Layout и базовые компоненты
+- [x] (2026-04-15) Shadcn UI компоненты вручную (Button, Card, Input, Badge, Dialog, Select, Skeleton, Separator, Avatar, Toaster)
+- [x] (2026-04-15) src/app/globals.css, src/app/layout.tsx — корневой layout с провайдерами
+- [x] (2026-04-15) Navigation, ThemeToggle, ProgressBar, CourseCard, MarkdownRenderer
 
----
+### 11. Этап 4 — Auth-страницы
+- [ ] auth/login/page.tsx — форма входа + JWT
+- [ ] auth/register/page.tsx — форма регистрации
 
-## P3 — Бонусное (при наличии времени)
+### 12. Этап 5 — Публичные страницы (курсы)
+- [ ] app/page.tsx — главная (hero + курсы)
+- [ ] courses/page.tsx — каталог с фильтрами и пагинацией
+- [ ] courses/[id]/page.tsx — страница курса, Enroll, прогресс
+- [ ] profile/page.tsx — профиль, достижения
 
-### 16. Расширенные фичи
-- [ ] Поддержка нескольких языков выполнения (Python, JavaScript, SQL)
-- [ ] Комментарии к урокам
-- [ ] Рейтинг / оценки курсов
-- [ ] Email-уведомления (регистрация, новый курс)
-- [ ] Экспорт прогресса в PDF
-- [ ] Полнотекстовый поиск по курсам и урокам (PostgreSQL FTS)
+### 13. Этап 6 — Страница урока (ключевая фича)
+- [ ] CodeEditor.tsx — Monaco Editor (Python/JS, dark/light)
+- [ ] LessonSidebar.tsx — список уроков со статусами
+- [ ] lesson/[id]/page.tsx — markdown + редактор + Run + Submit + Hints
+
+### 14. Этап 7 — Admin-панель
+- [ ] admin/page.tsx — дашборд со статистикой
+- [ ] admin/courses/ — CRUD курсов
+- [ ] admin/students/page.tsx — список студентов
+
+

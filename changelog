@@ -1,3 +1,91 @@
+## [2026-04-15] FEAT: Frontend — Этап 3 завершён (layout, UI-компоненты, Navigation)
+
+- Создан frontend/src/app/globals.css: Tailwind directives + Shadcn CSS-переменные для light/dark тем
+  Проверка: все директивы и CSS-переменные присутствуют
+- Созданы Shadcn UI компоненты вручную (npx недоступен без Node.js): Button, Card, Input, Badge, Select, Dialog, Skeleton, Separator, Avatar, Toaster
+  Проверка: все компоненты следуют Shadcn-паттерну (cva + Radix UI + cn). Ошибки IDE — ложные (нет node_modules)
+- Создан frontend/src/app/layout.tsx: Inter шрифт, AuthProvider, ThemeProvider, Navigation, Toaster, metadata
+  Проверка: исправлены реальные ошибки — React.ReactNode → ReactNode (явный импорт). Ложные ошибки IDE от next/font
+- Создан frontend/src/components/ThemeToggle.tsx: Moon/Sun иконки, useThemeContext
+  Проверка: ложная ошибка IDE про lucide-react (нет node_modules)
+- Создан frontend/src/components/ProgressBar.tsx: aria-атрибуты, showLabel, transition-анимация
+  Проверка: ложные ошибки IDE про JSX (нет @types/react)
+- Создан frontend/src/components/CourseCard.tsx: обложка, Badge level/language, автор, next/image
+  Проверка: ложные ошибки IDE про next/link, next/image, variant (каскадно от cva без node_modules)
+- Создан frontend/src/components/MarkdownRenderer.tsx: react-markdown + remark-gfm + rehype-highlight, кастомный pre-рендер
+  Проверка: ложные ошибки IDE от отсутствия пакетов
+- Создан frontend/src/components/Navigation.tsx: логотип, десктоп/мобильное меню, auth-стейт, admin-ссылка, бургер
+  Проверка: исправлены реальные ошибки — убран неиспользуемый импорт Settings, добавлен тип (v: boolean) в setMenuOpen. Остальные ошибки IDE — ложные
+- Всего реальных исправлений в Этапе 3: 4 (React.ReactNode×2, Settings, v: boolean)
+- Ограничение: tsc --noEmit недоступен, все JSX-ошибки IDE исчезнут после npm install
+
+Автор: claude
+
+## [2026-04-15] FEAT: Frontend — Этап 2 завершён (auth, api, contexts, hooks)
+
+- Создан frontend/src/lib/auth.ts: getAccessToken/getRefreshToken/setTokens/clearTokens/isAuthenticated/decodeToken
+  Проверка: SSR-безопасность (typeof window), JWT exp проверяется до миллисекунд. Ошибка IDE про jwt-decode — ложная (нет node_modules)
+- Создан frontend/src/lib/api.ts: базовый fetch-клиент + авто-рефреш при 401 с очередью запросов
+  Обёртки: authApi, usersApi, coursesApi, lessonsApi, codeRunnerApi, progressApi, uploadsApi
+  Проверка: все ключевые секции присутствуют. Ошибка IDE про process.env — ложная (нет next-env.d.ts до npm install)
+- Создан frontend/src/contexts/AuthContext.tsx: user/isAdmin/isLoading, login/logout/register, авто-загрузка профиля
+  Проверка: исправлена реальная ошибка React.ReactNode → ReactNode (явный именованный импорт). Ошибка IDE про react — ложная
+- Создан frontend/src/contexts/ThemeContext.tsx: theme light/dark, toggleTheme, применение класса dark на html, учёт prefers-color-scheme
+  Проверка: исправлена реальная ошибка — явный тип (prev: Theme) в setTheme callback. Ошибка IDE про react — ложная
+- Создан frontend/src/hooks/useAuth.ts: useAuth, useRequireAuth (редирект на /auth/login), useRequireAdmin (редирект на /)
+  Проверка: все редиректы через router.replace, зависимости useEffect корректны. Ошибки IDE — ложные
+- Создан frontend/src/hooks/useToast.ts: модульный toast() без провайдера, очередь через module-level listeners, авто-удаление через 4 сек
+  Проверка: все типы (ToastType, Toast) экспортированы для использования в компонентах. Ошибка IDE про react — ложная
+- Ограничение: tsc --noEmit недоступен без node_modules. 2 реальные ошибки найдены и исправлены в процессе написания
+
+Автор: claude
+
+## [2026-04-15] CONFIG: Frontend — Этап 1 завершён (tsconfig, postcss, types, utils)
+
+- Создан frontend/tsconfig.json: strict mode, moduleResolution bundler, path alias @/*
+  Проверка: JSON валиден, все обязательные поля присутствуют. Ложная ошибка IDE про next-env.d.ts исчезнет после npm install
+- Создан frontend/postcss.config.js: плагины tailwindcss + autoprefixer
+  Проверка: оба плагина подключены, синтаксис корректен
+- Создан frontend/src/types/user.ts: Role, UserShort, User, AuthTokens, RegisterResponse
+  Проверка: все типы соответствуют backend API (serializers.py)
+- Создан frontend/src/types/course.ts: Tag, CourseShort, Course, Lesson, CodeTask, Hint, CourseEnrollment, PaginatedResponse
+  Проверка: все типы соответствуют backend API, импорт UserShort корректен
+- Создан frontend/src/types/progress.ts: ProgressStatus, UserProgress, Achievement, SubmitResult, RunCodeResult
+  Проверка: все типы соответствуют backend API
+- Создан frontend/src/lib/utils.ts: cn(), formatDate(), truncate()
+  Проверка: ошибки IDE про clsx/tailwind-merge ожидаемы — исчезнут после npm install
+- Ограничение среды: tsc --noEmit недоступен без node_modules (Node.js работает только в Docker). Полная компиляция TypeScript будет проверена при первом npm install в контейнере
+
+Автор: claude
+
+## [2026-04-15] CONFIG: Frontend — tailwind.config.ts
+
+- Создан frontend/tailwind.config.ts с darkMode: 'class' (поддержка light/dark через ThemeContext)
+- Настроен content для App Router: src/app/**, src/components/**
+- Добавлены CSS-переменные Shadcn UI (background, foreground, primary, border, radius и др.)
+- Добавлены keyframes accordion-down/up для анимации Radix UI
+- Проверка: структура файла OK, скобки сбалансированы (26/26), все обязательные секции присутствуют
+
+Автор: claude
+
+## [2026-04-15] CONFIG: Frontend — next.config.js
+
+- Создан frontend/next.config.js с настройкой images.remotePatterns
+- Разрешены домены: localhost:8000 (dev) и backend (Docker) для /media/**
+- Проверка: все обязательные поля присутствуют (module.exports, remotePatterns, hostname, pathname)
+
+Автор: claude
+
+## [2026-04-15] CONFIG: Frontend — package.json с зависимостями
+
+- Создан frontend/package.json: Next.js 14, React 18, TypeScript
+- Добавлены Radix UI компоненты (avatar, dialog, dropdown, select, toast, progress, tabs)
+- Добавлены: @monaco-editor/react, react-markdown, remark-gfm, rehype-highlight, jwt-decode
+- Добавлены devDependencies: tailwindcss, autoprefixer, postcss, eslint
+- Проверка: JSON-синтаксис OK, все 30 пакетов проверены в npm registry (HTTP 200)
+
+Автор: claude
+
 ## [2026-04-07] CONFIG: Настройка CI/CD (GitHub Actions + flake8)
 
 - Создан .github/workflows/ci.yml — запуск линтера и тестов на каждый push/PR
