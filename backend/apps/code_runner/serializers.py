@@ -3,7 +3,7 @@ from rest_framework import serializers
 
 
 class RunCodeSerializer(serializers.Serializer):
-    LANGUAGE_CHOICES = [("python", "Python"), ("javascript", "JavaScript")]
+    LANGUAGE_CHOICES = [("python", "Python"), ("javascript", "JavaScript"), ("sql", "SQL")]
 
     code = serializers.CharField(allow_blank=False, trim_whitespace=False)
     language = serializers.ChoiceField(choices=LANGUAGE_CHOICES)

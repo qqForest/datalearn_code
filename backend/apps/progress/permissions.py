@@ -16,7 +16,7 @@ class IsEnrolledInLessonCourseOrAdmin(BasePermission):
         try:
             lesson = Lesson.objects.select_related("course").get(pk=lesson_id)
         except Lesson.DoesNotExist:
-            return True
+            return False
         return CourseEnrollment.objects.filter(
             user=request.user, course=lesson.course
         ).exists()

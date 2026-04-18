@@ -1,3 +1,11 @@
+## [2026-04-18] FIX: Backend — исправлены 2 ошибки при проверке всего кода
+
+- FIX: apps/progress/permissions.py строка 19 — `return True` заменён на `return False` при Lesson.DoesNotExist; критическая ошибка безопасности: несуществующий урок ранее давал разрешение вместо отказа
+- FIX: apps/code_runner/serializers.py строка 6 — добавлен ("sql", "SQL") в LANGUAGE_CHOICES у RunCodeSerializer; несоответствие с CodeTask.LANGUAGE_CHOICES в models.py где SQL присутствует
+- Остальные ~60 файлов (модели, сериализаторы, views, urls, permissions, signals, tasks, тесты, конфиг) проверены — ошибок не найдено
+
+Автор: claude
+
 ## [2026-04-18] FEAT: Frontend — весь фронтенд реализован и проверен
 
 - Все 7 этапов из TASKS_FRONTEND.md выполнены, незавершённых задач нет
