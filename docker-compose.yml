@@ -85,7 +85,7 @@ services:
     restart: unless-stopped
     command: npm run dev
     environment:
-      - NEXT_PUBLIC_API_URL=http://localhost/api
+      - NEXT_PUBLIC_API_URL=http://localhost
     ports:
       - "3000:3000"
     volumes:
