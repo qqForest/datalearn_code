@@ -1,3 +1,65 @@
+## [2026-04-28] FIX: Песочница code_runner — несовместимость с docker-py SDK
+
+- backend/apps/code_runner/docker_sandbox.py: убран `HostConfig`, параметры лимитов перенесены в kwargs `containers.create()`
+- Поле `mem_swap_limit` (с подчёркиванием) → `memswap_limit` (правильное имя в docker-py)
+- `network_mode="none"` → `network_disabled=True`
+- `container.logs(demux=True)` не поддерживается в high-level Container API — заменено на два вызова `logs(stdout=True/False, stderr=False/True)`
+- Подтянуты образы для песочницы: `python:3.12-slim`, `node:20-slim`
+- Проверено: POST /api/run-code/ корректно возвращает stdout/stderr; submit урока 1 курса intro-python проходит (passed=true)
+
+Автор: claude
+
+## [2026-04-28] FEAT: Сгенерирован тестовый курс «Введение в Python»
+
+- Создан курс slug=`intro-python`, level=beginner, language=python, is_published=True
+- 4 урока: «Привет, мир!», «Переменные и арифметика», «Условный оператор», «Цикл for»
+- К каждому уроку — CodeTask (description, starter_code, expected_output) и 2 подсказки
+- Курс создан в Postgres (Docker) через скрипт; idempotent через update_or_create
+- Проверено: список курсов /api/courses/ → 200, список уроков /api/courses/intro-python/lessons/ → 4 урока
+
+Автор: claude
+
+## [2026-04-28] FIX: Двойной /api в URL фронта — исправлен NEXT_PUBLIC_API_URL
+
+- В docker-compose.yml: `NEXT_PUBLIC_API_URL=http://localhost/api` → `http://localhost`
+- Все endpoints в frontend/src/lib/api.ts уже включают префикс `/api/...`, при значении `.../api` получалось `http://localhost/api/api/courses/` → 404
+- Контейнер frontend пересоздан с корректной env-переменной
+- Проверено: `/api/courses/` и `/api/auth/login/` через nginx отдают 200
+
+Автор: claude
+
+## [2026-04-28] CONFIG: Раздача статики через whitenoise (для админки)
+
+- Добавлена зависимость `whitenoise==6.8.2` в backend/requirements.txt
+- В backend/config/settings/base.py добавлен `whitenoise.middleware.WhiteNoiseMiddleware` сразу после SecurityMiddleware
+- Настроен `STORAGES.staticfiles` = `whitenoise.storage.CompressedStaticFilesStorage`
+- Выполнен `collectstatic` (163 файла), статика админки теперь отдаётся через runserver и через gunicorn (Docker)
+- Решает проблему отсутствия стилей в /admin/ при запуске через gunicorn
+
+Автор: claude
+
+## [2026-04-28] FEAT: @extend_schema-декораторы для APIView без серверного guess
+
+- apps/auth/serializers.py — добавлены LogoutSerializer, MessageSerializer
+- apps/auth/views.py — @extend_schema на LogoutView.post, request/responses прописаны
+- apps/progress/serializers.py — @extend_schema_field для AchievementListSerializer.get_earned/get_earned_at, добавлен SubmitLessonResponseSerializer
+- apps/progress/views.py — @extend_schema на SubmitLessonView.post; queryset=...none() и проверка swagger_fake_view для ProgressListView и AchievementListView
+- apps/code_runner/serializers.py — добавлен RunCodeResponseSerializer
+- apps/code_runner/views.py — @extend_schema на RunCodeView.post
+- Генерация схемы прошла без warnings и errors (раньше: 4 warnings, 12 errors)
+
+Автор: claude
+
+## [2026-04-28] FEAT: Подключён Swagger UI (drf-spectacular) и создан суперюзер admin
+
+- Добавлена зависимость `drf-spectacular==0.27.2` в backend/requirements.txt
+- В backend/config/settings/base.py добавлено `drf_spectacular` в INSTALLED_APPS, прописан `DEFAULT_SCHEMA_CLASS` и `SPECTACULAR_SETTINGS` (TITLE/DESCRIPTION/VERSION)
+- В backend/config/urls.py подключены роуты `/api/schema/`, `/api/docs/` (Swagger UI), `/api/redoc/` (ReDoc)
+- Установлен пакет в локальный venv, выполнены миграции
+- Создан суперпользователь admin / admin123 (role=admin, is_superuser=True) для входа в /admin/
+
+Автор: claude
+
 ## [2026-04-18] FIX: Backend — исправлены 2 ошибки при проверке всего кода
 
 - FIX: apps/progress/permissions.py строка 19 — `return True` заменён на `return False` при Lesson.DoesNotExist; критическая ошибка безопасности: несуществующий урок ранее давал разрешение вместо отказа
