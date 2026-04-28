@@ -15,3 +15,9 @@ class RunCodeSerializer(serializers.Serializer):
                 f"Код не должен превышать {max_len} байт."
             )
         return value
+
+
+class RunCodeResponseSerializer(serializers.Serializer):
+    stdout = serializers.CharField(allow_blank=True)
+    stderr = serializers.CharField(allow_blank=True)
+    status = serializers.CharField()

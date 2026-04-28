@@ -1,16 +1,27 @@
 from django.conf import settings
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.code_runner.serializers import RunCodeSerializer
+from apps.code_runner.serializers import RunCodeResponseSerializer, RunCodeSerializer
 from apps.code_runner.tasks import run_user_code
 
 
 class RunCodeView(APIView):
     permission_classes = [IsAuthenticated]
+    serializer_class = RunCodeSerializer
 
+    @extend_schema(
+        request=RunCodeSerializer,
+        responses={
+            200: RunCodeResponseSerializer,
+            400: None,
+            503: None,
+            504: None,
+        },
+    )
     def post(self, request):
         serializer = RunCodeSerializer(data=request.data)
         if not serializer.is_valid():

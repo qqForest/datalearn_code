@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db.models import Prefetch, Q
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.generics import ListAPIView
 from rest_framework.permissions import IsAuthenticated
@@ -13,6 +14,7 @@ from apps.progress.models import Achievement, UserAchievement, UserProgress
 from apps.progress.permissions import IsEnrolledInLessonCourseOrAdmin
 from apps.progress.serializers import (
     AchievementListSerializer,
+    SubmitLessonResponseSerializer,
     SubmitLessonSerializer,
     UserProgressListSerializer,
 )
@@ -21,7 +23,18 @@ from apps.progress.services import output_matches
 
 class SubmitLessonView(APIView):
     permission_classes = [IsAuthenticated, IsEnrolledInLessonCourseOrAdmin]
+    serializer_class = SubmitLessonSerializer
 
+    @extend_schema(
+        request=SubmitLessonSerializer,
+        responses={
+            200: SubmitLessonResponseSerializer,
+            400: None,
+            404: None,
+            503: None,
+            504: None,
+        },
+    )
     def post(self, request, lesson_id):
         try:
             lesson = Lesson.objects.get(pk=lesson_id)
@@ -108,8 +121,11 @@ class SubmitLessonView(APIView):
 class ProgressListView(ListAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = UserProgressListSerializer
+    queryset = UserProgress.objects.none()
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return UserProgress.objects.none()
         qs = UserProgress.objects.filter(user=self.request.user).select_related(
             "lesson", "lesson__course"
         )
@@ -128,8 +144,11 @@ class ProgressListView(ListAPIView):
 class AchievementListView(ListAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = AchievementListSerializer
+    queryset = Achievement.objects.none()
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Achievement.objects.none()
         user = self.request.user
         return Achievement.objects.prefetch_related(
             Prefetch(

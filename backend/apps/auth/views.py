@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework import status, generics
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -5,7 +6,12 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
-from apps.auth.serializers import CustomTokenObtainPairSerializer, RegisterSerializer
+from apps.auth.serializers import (
+    CustomTokenObtainPairSerializer,
+    LogoutSerializer,
+    MessageSerializer,
+    RegisterSerializer,
+)
 
 
 class CustomTokenObtainPairView(TokenObtainPairView):
@@ -41,7 +47,15 @@ class RegisterView(generics.CreateAPIView):
 
 class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
+    serializer_class = LogoutSerializer
 
+    @extend_schema(
+        request=LogoutSerializer,
+        responses={
+            200: MessageSerializer,
+            400: MessageSerializer,
+        },
+    )
     def post(self, request):
         refresh_token = request.data.get("refresh")
         if not refresh_token:

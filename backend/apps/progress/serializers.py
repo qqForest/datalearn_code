@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.progress.models import Achievement, UserProgress
@@ -6,6 +7,14 @@ from apps.progress.models import Achievement, UserProgress
 class SubmitLessonSerializer(serializers.Serializer):
     code = serializers.CharField(allow_blank=False)
     code_task_id = serializers.IntegerField(required=False, allow_null=True)
+
+
+class SubmitLessonResponseSerializer(serializers.Serializer):
+    passed = serializers.BooleanField()
+    status = serializers.CharField()
+    stdout = serializers.CharField(allow_blank=True)
+    stderr = serializers.CharField(allow_blank=True)
+    run_status = serializers.CharField()
 
 
 class LessonShortSerializer(serializers.Serializer):
@@ -29,10 +38,12 @@ class AchievementListSerializer(serializers.ModelSerializer):
         fields = ["id", "title", "description", "icon", "earned", "earned_at"]
         read_only_fields = ["id", "title", "description", "icon", "earned", "earned_at"]
 
+    @extend_schema_field(serializers.BooleanField())
     def get_earned(self, obj):
         user_achievements = list(obj.users.all())
         return len(user_achievements) > 0
 
+    @extend_schema_field(serializers.DateTimeField(allow_null=True))
     def get_earned_at(self, obj):
         user_achievements = list(obj.users.all())
         if user_achievements:
