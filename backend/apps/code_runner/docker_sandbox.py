@@ -47,7 +47,6 @@ def run_code(code: str, language: str) -> dict:
 
     try:
         import docker
-        from docker.types import HostConfig
         from requests.exceptions import ReadTimeout as RequestsReadTimeout
     except ImportError as e:
         return {
@@ -60,16 +59,13 @@ def run_code(code: str, language: str) -> dict:
     client = docker.from_env()
     container = None
     try:
-        host_config = HostConfig(
-            mem_limit=mem_limit,
-            mem_swap_limit=mem_limit,
-            network_mode="none",
-        )
         container = client.containers.create(
             image=image,
             command=command,
             environment=env,
-            host_config=host_config,
+            mem_limit=mem_limit,
+            memswap_limit=mem_limit,
+            network_disabled=True,
         )
         container.start()
 
@@ -85,13 +81,8 @@ def run_code(code: str, language: str) -> dict:
             }
 
         exit_code = wait_result.get("StatusCode", -1)
-        logs = container.logs(stdout=True, stderr=True, demux=True)
-        if isinstance(logs, tuple) and len(logs) >= 2:
-            stdout = _decode(logs[0])
-            stderr = _decode(logs[1])
-        else:
-            stdout = _decode(logs) if logs else ""
-            stderr = ""
+        stdout = _decode(container.logs(stdout=True, stderr=False))
+        stderr = _decode(container.logs(stdout=False, stderr=True))
 
         if exit_code == 137:
             status = "memory_limit"
